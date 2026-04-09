@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>oLearn — Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700;900&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Pacifico&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div class="login">
+    <div class="login-card">
+      <section class="login-hero">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <div class="brand-badge" aria-hidden="true"></div>
+          <div class="brand" style="font-size:1.2rem">oLearn</div>
+        </div>
+        <h1>Unified Learning Management System</h1>
+        <p>
+          Demo login that instantiates a role (Student / Instructor / Admin) and unlocks the relevant features
+          inside the app shell (menubar + sidebar navigation).
+        </p>
+
+        <div class="demo" id="demo-list" aria-label="Demo credentials">
+          <!-- filled by JS -->
+        </div>
+      </section>
+
+      <section class="login-form">
+        <h2 style="margin:0 0 6px;letter-spacing:-.4px;color:var(--g800)">Sign in</h2>
+        <p class="muted" style="margin:0 0 16px">Use any of the demo users on the left.</p>
+
+        <div class="field">
+          <label for="username">User ID</label>
+          <input id="username" autocomplete="username" placeholder="e.g. student1" />
+        </div>
+        <div style="height:10px"></div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="e.g. student123" />
+        </div>
+        <div style="height:14px"></div>
+
+        <button class="btn primary" id="loginBtn">Login</button>
+        <button class="btn outline" id="clearBtn" type="button">Clear</button>
+
+        <div id="err" class="muted" style="margin-top:14px"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/assets/auth.js"></script>
+  <script>
+    const demo = window.oLearnAuth.DEMO_USERS;
+
+    function roleLabel(r){
+      if (r === 'student') return 'Student';
+      if (r === 'instructor') return 'Instructor';
+      return 'Admin';
+    }
+
+    document.getElementById('demo-list').innerHTML = demo.map(u => `
+      <div class="row">
+        <div>
+          <div class="badge ${u.role === 'admin' ? 'warn' : (u.role === 'instructor' ? 'info' : '')}">
+            ${roleLabel(u.role)}
+          </div>
+          <div class="muted" style="margin-top:6px">
+            <code>${u.username}</code> / <code>${u.password}</code>
+          </div>
+        </div>
+        <button class="btn ghost" type="button" onclick="fillAndLogin('${u.username}','${u.password}')">Use</button>
+      </div>
+    `).join('');
+
+    function fillAndLogin(username, password){
+      document.getElementById('username').value = username;
+      document.getElementById('password').value = password;
+      doLogin();
+    }
+
+    function doLogin(){
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const res = window.oLearnAuth.signIn(username, password);
+      const err = document.getElementById('err');
+      if (!res.ok){
+        err.textContent = res.error;
+        err.style.color = 'var(--danger)';
+        return;
+      }
+      window.location.href = '/app.html';
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', doLogin);
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      const err = document.getElementById('err');
+      err.textContent = '';
+      err.style.color = 'inherit';
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doLogin();
+    });
+
+    // If already logged in, go straight in.
+    if (window.oLearnAuth.getSession()) window.location.href = '/app.html';
+  </script>
+</body>
+</html>
+

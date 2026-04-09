@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>oLearn — Redirecting…</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Design Tokens ─────────────────────────────────────── */
+    :root {
+      --bg:       #f5f7f0;
+      --surface:  #ffffff;
+      --border:   #dde8d5;
+      --g100:     #e8f5e0;
+      --g400:     #4caf50;
+      --g600:     #2e7d32;
+      --g800:     #1b5e20;
+      --ink:      #1a2416;
+      --muted:    #5a7a5c;
+      --danger:   #c62828;
+      --warn:     #e65100;
+      --gold:     #f9a825;
+      --radius:   10px;
+      --shadow:   0 2px 12px rgba(46,125,50,.08);
+      --transition: .18s ease;
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* ─── Topbar ────────────────────────────────────────────── */
+    #topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 62px;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 32px;
+      gap: 0;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.35rem;
+      color: var(--g800);
+      letter-spacing: -0.5px;
+      margin-right: auto;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .logo-dot { color: var(--g400); }
+
+    /* Role tabs */
+    .role-tabs { display: flex; gap: 4px; }
+    .role-tab {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.83rem;
+      font-weight: 500;
+      padding: 7px 18px;
+      border-radius: 100px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      background: none;
+      color: var(--muted);
+      transition: var(--transition);
+    }
+    .role-tab:hover { background: var(--g100); color: var(--g800); }
+    .role-tab.active {
+      background: var(--g800);
+      color: #fff;
+      border-color: var(--g800);
+    }
+
+    /* ─── Layout ────────────────────────────────────────────── */
+    #app {
+      padding-top: 62px;
+      min-height: 100vh;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; animation: fadeUp .25s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-wrap { max-width: 1060px; margin: 0 auto; padding: 36px 24px; }
+
+    /* ─── Page header ───────────────────────────────────────── */
+    .page-header {
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .page-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.75rem;
+      color: var(--g800);
+      letter-spacing: -0.3px;
+    }
+    .page-header p { color: var(--muted); margin-top: 4px; font-size: 0.92rem; }
+
+    /* ─── Section titles ─────────────────────────────────────── */
+    .sec-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--g800);
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sec-title::after {
+      content: ''; flex: 1;
+      height: 1px; background: var(--border);
+    }
+
+    /* ─── Grid layouts ───────────────────────────────────────── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Card ───────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+    .card:hover { border-color: #b2d8b5; box-shadow: 0 6px 20px rgba(46,125,50,.1); }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+    .card-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* ─── Stat card ──────────────────────────────────────────── */
+    .stat-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2.4rem;
+      color: var(--g800);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 500;
+    }
+
+    /* ─── Badge / pill ───────────────────────────────────────── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: .3px;
+    }
+    .badge-green  { background: var(--g100); color: var(--g800); }
+    .badge-blue   { background: #e3f2fd; color: #1565c0; }
+    .badge-orange { background: #fff3e0; color: var(--warn); }
+    .badge-gold   { background: #fff8e1; color: #e65100; }
+    .badge-grey   { background: #f0f0f0; color: #555; }
+    .badge-red    { background: #ffebee; color: var(--danger); }
+
+    /* ─── Buttons ────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.87rem;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: var(--transition);
+      width: 100%;
+      margin-top: 12px;
+    }
+    .btn-primary { background: var(--g600); color: #fff; border-color: var(--g600); }
+    .btn-primary:hover { background: var(--g800); border-color: var(--g800); }
+    .btn-outline { background: transparent; color: var(--g600); border-color: var(--g600); }
+    .btn-outline:hover { background: var(--g100); }
+    .btn-ghost { background: var(--g100); color: var(--g800); }
+    .btn-ghost:hover { background: #c8e6c9; }
+    .btn-danger { background: #ffebee; color: var(--danger); border-color: #ef9a9a; }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; width: auto; margin-top: 0; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+
+    /* ─── Form elements ──────────────────────────────────────── */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.82rem; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--ink);
+      transition: var(--transition);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--g400);
+      box-shadow: 0 0 0 3px rgba(76,175,80,.1);
+    }
+    textarea { min-height: 72px; resize: vertical; }
+
+    /* ─── Panel (collapsible form container) ────────────────── */
+    .panel {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 14px;
+    }
+    .panel-header {
+      padding: 13px 18px;
+      background: var(--g100);
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--g800);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .panel-body { padding: 18px; background: var(--surface); }
+
+    /* ─── Table ──────────────────────────────────────────────── */
+    .tbl-wrap { overflow-x: auto; border-radius: var(--radius); border: 1.5px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th {
+      background: var(--g100);
+      text-align: left;
+      padding: 11px 16px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: var(--g800);
+      border-bottom: 1.5px solid var(--border);
+    }
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--ink); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(76,175,80,.03); }
+
+    /* ─── Mono code ──────────────────────────────────────────── */
+    code { font-family: 'DM Mono', monospace; font-size: .85em; }
+
+    /* ─── Progress bar ───────────────────────────────────────── */
+    .progress-track {
+      height: 5px; background: var(--border);
+      border-radius: 100px; overflow: hidden; margin-top: 8px;
+    }
+    .progress-fill { height: 100%; background: var(--g400); border-radius: 100px; transition: width .4s ease; }
+
+    /* ─── Material list ──────────────────────────────────────── */
+    .mat-list { list-style: none; margin-top: 10px; }
+    .mat-list li {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.85rem;
+    }
+    .mat-list li:last-child { border-bottom: none; }
+    .mat-icon { font-size: 1rem; }
+
+    /* ─── Alert ──────────────────────────────────────────────── */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      margin-bottom: 16px;
+      border-left: 4px solid;
+    }
+    .alert-success { background: var(--g100); border-color: var(--g600); color: var(--g800); }
+    .alert-error   { background: #ffebee; border-color: var(--danger); color: var(--danger); }
+
+    /* ─── Empty state ────────────────────────────────────────── */
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .empty-icon { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+
+    /* ─── Tag strip ──────────────────────────────────────────── */
+    .tag-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    /* ─── Toast notification ─────────────────────────────────── */
+    #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      background: var(--g800);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,.2);
+      animation: slideUp .25s ease;
+      max-width: 300px;
+    }
+    @keyframes slideUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ─── Enrollment state color map ─────────────────────────── */
+    .state-ENROLLMENT_INITIATED { --sc: #1565c0; --sb: #e3f2fd; }
+    .state-PROCESSING_PAYMENT   { --sc: var(--warn); --sb: #fff3e0; }
+    .state-COURSE_UNLOCKED      { --sc: var(--g600); --sb: var(--g100); }
+    .state-LEARNING_IN_PROGRESS { --sc: #6a1b9a; --sb: #f3e5f5; }
+    .state-COURSE_COMPLETED     { --sc: var(--g800); --sb: #c8e6c9; }
+
+    .state-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-family: 'DM Mono', monospace;
+      background: var(--sb); color: var(--sc);
+    }
+
+    /* ─── Dashboard row (student enrolled) ──────────────────── */
+    .enroll-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      display: flex; gap: 18px; align-items: flex-start;
+      box-shadow: var(--shadow);
+    }
+    .enroll-card-body { flex: 1; min-width: 0; }
+    .enroll-card-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+
+    /* ─── Learning Path visual ───────────────────────────────── */
+    .path-step {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 14px 0;
+      position: relative;
+    }
+    .path-step:not(:last-child)::before {
+      content: '';
+      position: absolute; left: 15px; top: 38px;
+      width: 2px; height: calc(100% - 24px);
+      background: var(--border);
+    }
+    .path-circle {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700;
+      flex-shrink: 0; background: var(--surface);
+    }
+    .path-circle.done { border-color: var(--g400); background: var(--g100); color: var(--g800); }
+    .path-circle.active-step { border-color: var(--g600); background: var(--g600); color: #fff; }
+
+    /* ─── Grade / assessment display ────────────────────────── */
+    .grade-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--g100);
+      color: var(--g800);
+    }
+
+    /* ─── Search bar ─────────────────────────────────────────── */
+    .search-row {
+      display: flex; gap: 10px; margin-bottom: 20px;
+    }
+    .search-row input { flex: 1; }
+    .search-row select { width: 160px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+<script>
+  // Keep the old rich demo page in this file, but make the default entrypoint a login.
+  // You can still access the legacy single-page demo by visiting `/index.html?legacy=1`.
+  const qs = new URLSearchParams(window.location.search);
+  if (!qs.has('legacy')) window.location.replace('/login.html');
+</script>
+
+<!-- ─────────────────── TOPBAR ─────────────────────────── -->
+<header id="topbar">
+  <div class="logo">oLearn<span class="logo-dot">.</span></div>
+  <div class="role-tabs">
+    <button class="role-tab active" onclick="switchPage('student', this)">🎓 Student</button>
+    <button class="role-tab" onclick="switchPage('instructor', this)">📚 Instructor</button>
+    <button class="role-tab" onclick="switchPage('admin', this)">⚙️ Admin</button>
+  </div>
+</header>
+
+<!-- ─────────────────── TOAST ──────────────────────────── -->
+<div id="toast-container"></div>
+
+<!-- ─────────────────── APP ────────────────────────────── -->
+<div id="app">
+
+  <!-- ══════════════ STUDENT PAGE ══════════════ -->
+  <div id="page-student" class="page active">
+    <div class="section-wrap">
+
+      <div class="page-header">
+        <h1>Student Portal</h1>
+        <p>Browse the course catalog, manage enrollments, track your learning progress, and access materials.</p>
+      </div>
+
+      <!-- Search & Filter -->
+      <div class="search-row">
+        <input type="text" id="course-search" placeholder="Search courses…" oninput="filterCatalog()" />
+        <select id="course-filter" onchange="filterCatalog()">
+          <option value="">All courses</option>
+          <option value="affordable">Under $30</option>
+          <option value="premium">Premium ($30+)</option>
+        </select>
+      </div>
+
+      <div class="grid-2" style="align-items:start">
+
+        <!-- Catalog -->
+        <div>
+          <div class="sec-title">Course Catalog</div>
+          <div id="student-catalog"></div>
+        </div>
+
+        <!-- Learning Path / Dashboard -->
+        <div>
+          <div class="sec-title">My Learning Path</div>
+          <div id="student-dashboard"></div>
+        </div>
+
+      </div>
+
+      <!-- Grades & Assessments -->
+      <div style="margin-top:32px">
+        <div class="sec-title">My Grades & Assessments</div>
+        <div id="student-grades"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ INSTRUCTOR PAGE ══════════════ -->
+  <div id="page-instructor" class="page">
+    <div class="section-wrap">
+
+      <div class="page-header">
+        <h1>Instructor Dashboard</h1>
+        <p>Manage course content, upload learning materials, update student grades, and track engagement.</p>
+      </div>
+
+      <!-- Add new course -->
+      <div class="panel" style="margin-bottom:24px">
+        <div class="panel-header" onclick="togglePanel('new-course-panel')">
+          + Create New Course
+          <span id="new-course-panel-arrow">▾</span>
+        </div>
+        <div class="panel-body" id="new-course-panel" style="display:none">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Course Name</label>
+              <input type="text" id="nc-name" placeholder="e.g. Advanced Java & Spring Boot" />
+            </div>
+            <div class="form-group">
+              <label>Duration</label>
+              <input type="text" id="nc-duration" placeholder="e.g. 40 Hours" />
+            </div>
+            <div class="form-group">
+              <label>Price ($)</label>
+              <input type="number" id="nc-price" placeholder="49.99" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select id="nc-category">
+                <option>Programming</option>
+                <option>Data Science</option>
+                <option>Design</option>
+                <option>Business</option>
+                <option>Mathematics</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:auto" onclick="createCourse()">Create Course</button>
+        </div>
+      </div>
+
+      <!-- Assigned courses -->
+      <div class="sec-title">My Courses</div>
+      <div id="instructor-courses"></div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════ ADMIN PAGE ══════════════ -->
+  <div id="page-admin" class="page">
+    <div class="section-wrap">
+
+      <div class="page-header">
+        <h1>Admin Control Center</h1>
+        <p>Platform analytics, user management, course catalog oversight, and system operations.</p>
+      </div>
+
+      <!-- Analytics -->
+      <div class="sec-title">Platform Analytics</div>
+      <div class="grid-3" id="admin-stats" style="margin-bottom:32px"></div>
+
+      <!-- Users -->
+      <div class="grid-2" style="align-items:start">
+        <div>
+          <div class="sec-title">Registered Students</div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Path</th></tr></thead>
+              <tbody id="admin-students"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="sec-title">Registered Instructors</div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Specialization</th></tr></thead>
+              <tbody id="admin-instructors"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Course catalog admin -->
+      <div style="margin-top:32px">
+        <div class="sec-title">Course Catalog Management</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Course Name</th><th>Duration</th><th>Price</th><th>Action</th></tr></thead>
+            <tbody id="admin-courses"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- All Enrollments -->
+      <div style="margin-top:32px">
+        <div class="sec-title">All Enrollments</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Student</th><th>Course</th><th>State</th></tr></thead>
+            <tbody id="admin-enrollments"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ─────────────────── SCRIPTS ────────────────────────── -->
+<script>
+/* ════════════════════════════════════════════════════════
+   CONFIG — Update API base URL if deploying elsewhere
+   ════════════════════════════════════════════════════════ */
+const API = '';          // empty = same origin (Spring Boot on :8080)
+const DEMO_STUDENT = 1;  // Hardcoded demo student ID
+
+/* ─── Material type icons ─── */
+const MAT_ICON = { VIDEO: '🎬', PDF: '📄', QUIZ: '✏️', ARTICLE: '📰' };
+
+/* ─── Utility: toast ─── */
+function toast(msg, success = true) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.style.background = success ? 'var(--g800)' : 'var(--danger)';
+  el.textContent = msg;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+/* ─── Utility: API call ─── */
+async function api(path, opts = {}) {
+  try {
+    const r = await fetch(API + path, {
+      headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+      ...opts
+    });
+    if (!r.ok) throw new Error(`${r.status}`);
+    return await r.json();
+  } catch (e) {
+    // Return fallback mock data when server isn't running
+    return getMock(path, opts);
+  }
+}
+
+/* ─── MOCK DATA (fallback when server is offline) ─── */
+let mockCourses = [
+  { courseId:1, courseName:'Advanced Java & Spring Boot', duration:'40 Hours', price:49.99 },
+  { courseId:2, courseName:'Data Structures & Algorithms', duration:'30 Hours', price:29.99 },
+  { courseId:3, courseName:'System Design Fundamentals', duration:'20 Hours', price:39.99 },
+  { courseId:4, courseName:'Operating Systems Deep Dive', duration:'35 Hours', price:0 },
+];
+let mockStudents = [
+  { studentId:1, name:'Test Student', email:'student@example.com', learningPath:'Computer Science' },
+];
+let mockInstructors = [
+  { instructorId:1, name:'Prof. Raj Kumar', email:'raj@olearn.app', specialization:'Java & Backend' },
+];
+let mockEnrollments = [];
+let mockMaterials = { 1:[], 2:[], 3:[], 4:[] };
+let mockGrades = {};
+let nextEnrollId = 1;
+let nextMatId = 1;
+
+function getMock(path, opts) {
+  const m = opts.method || 'GET';
+
+  if (path === '/api/courses' && m === 'GET') return [...mockCourses];
+  if (path === '/api/admin/students') return [...mockStudents];
+  if (path === '/api/admin/instructors') return [...mockInstructors];
+  if (path === '/api/admin/analytics') {
+    const paid = mockEnrollments.filter(e =>
+      ['COURSE_UNLOCKED','LEARNING_IN_PROGRESS','COURSE_COMPLETED'].includes(e.state));
+    return {
+      totalStudents: mockStudents.length,
+      totalCourses: mockCourses.length,
+      totalEnrollments: mockEnrollments.length,
+      totalRevenue: paid.reduce((s,e) => s + (e.course?.price || 0), 0),
+      completedCourses: mockEnrollments.filter(e => e.state === 'COURSE_COMPLETED').length,
+    };
+  }
+
+  /* Enrollments by student */
+  const dmatch = path.match(/\/api\/students\/(\d+)\/enrollments/);
+  if (dmatch && m === 'GET') {
+    return mockEnrollments.filter(e => e.student?.studentId == dmatch[1]);
+  }
+
+  /* Admin enrollments */
+  if (path === '/api/admin/enrollments') return [...mockEnrollments];
+
+  /* Materials */
+  const matGet = path.match(/\/api\/instructors\/courses\/(\d+)\/materials/);
+  if (matGet && m === 'GET') return mockMaterials[matGet[1]] || [];
+
+  /* Initiate enrollment */
+  if (path.includes('/api/enrollments/initiate') && m === 'POST') {
+    const u = new URLSearchParams(path.split('?')[1]);
+    const sid = parseInt(u.get('studentId')), cid = parseInt(u.get('courseId'));
+    const exists = mockEnrollments.find(e => e.student?.studentId === sid && e.course?.courseId === cid);
+    if (exists) return exists;
+    const student = mockStudents.find(s => s.studentId === sid);
+    const course  = mockCourses.find(c => c.courseId === cid);
+    const en = { enrollmentId: nextEnrollId++, student, course, state:'ENROLLMENT_INITIATED' };
+    mockEnrollments.push(en);
+    return en;
+  }
+
+  /* Pay */
+  const payM = path.match(/\/api\/enrollments\/(\d+)\/pay/);
+  if (payM && m === 'POST') {
+    const en = mockEnrollments.find(e => e.enrollmentId == payM[1]);
+    if (en) en.state = 'COURSE_UNLOCKED';
+    return en;
+  }
+
+  /* Start / Complete */
+  const startM = path.match(/\/api\/students\/enrollments\/(\d+)\/(start|complete)/);
+  if (startM && m === 'POST') {
+    const en = mockEnrollments.find(e => e.enrollmentId == startM[1]);
+    if (en) en.state = startM[2] === 'start' ? 'LEARNING_IN_PROGRESS' : 'COURSE_COMPLETED';
+    return en;
+  }
+
+  /* Upload material */
+  const matPost = path.match(/\/api\/instructors\/courses\/(\d+)\/materials/);
+  if (matPost && m === 'POST') {
+    const cid = matPost[1];
+    const body = JSON.parse(opts.body);
+    const mat = { materialId: nextMatId++, ...body, course: mockCourses.find(c => c.courseId == cid) };
+    if (!mockMaterials[cid]) mockMaterials[cid] = [];
+    mockMaterials[cid].push(mat);
+    return mat;
+  }
+
+  /* Create course */
+  if (path === '/api/courses' && m === 'POST') {
+    const body = JSON.parse(opts.body);
+    const c = { courseId: mockCourses.length + 1, ...body };
+    mockCourses.push(c);
+    mockMaterials[c.courseId] = [];
+    return c;
+  }
+
+  /* Update grade */
+  const gradeM = path.match(/\/api\/admin\/enrollments\/(\d+)\/grade/);
+  if (gradeM && m === 'POST') {
+    const body = JSON.parse(opts.body);
+    mockGrades[gradeM[1]] = body.grade;
+    return { success: true };
+  }
+
+  return {};
+}
+
+/* ─── State helpers ─── */
+const STATE_META = {
+  ENROLLMENT_INITIATED: { label:'Enrolled',           cls:'badge-blue',   icon:'📋' },
+  PROCESSING_PAYMENT:   { label:'Processing Payment', cls:'badge-orange', icon:'💳' },
+  COURSE_UNLOCKED:      { label:'Course Unlocked',    cls:'badge-green',  icon:'🔓' },
+  LEARNING_IN_PROGRESS: { label:'Learning',           cls:'badge-gold',   icon:'📖' },
+  COURSE_COMPLETED:     { label:'Completed',          cls:'badge-green',  icon:'🏆' },
+};
+
+function stateBadge(state) {
+  const m = STATE_META[state] || { label:state, cls:'badge-grey', icon:'○' };
+  return `<span class="badge ${m.cls}">${m.icon} ${m.label}</span>`;
+}
+
+function stateProgress(state) {
+  const pct = {
+    ENROLLMENT_INITIATED: 10,
+    PROCESSING_PAYMENT: 25,
+    COURSE_UNLOCKED: 40,
+    LEARNING_IN_PROGRESS: 70,
+    COURSE_COMPLETED: 100,
+  }[state] || 0;
+  return `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+}
+
+/* ════════════════════════════════════════════════════════
+   NAVIGATION
+   ════════════════════════════════════════════════════════ */
+function switchPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'student')    loadStudent();
+  if (id === 'instructor') loadInstructor();
+  if (id === 'admin')      loadAdmin();
+}
+
+function togglePanel(id) {
+  const el = document.getElementById(id);
+  const arrow = document.getElementById(id + '-arrow');
+  const hidden = el.style.display === 'none';
+  el.style.display = hidden ? 'block' : 'none';
+  if (arrow) arrow.textContent = hidden ? '▴' : '▾';
+}
+
+/* ════════════════════════════════════════════════════════
+   STUDENT
+   ════════════════════════════════════════════════════════ */
+let allCourses = [];
+
+async function loadStudent() {
+  allCourses = await api('/api/courses');
+  renderCatalog(allCourses);
+  renderDashboard();
+  renderGrades();
+}
+
+function filterCatalog() {
+  const q   = document.getElementById('course-search').value.toLowerCase();
+  const fil = document.getElementById('course-filter').value;
+  let c = allCourses.filter(c => c.courseName.toLowerCase().includes(q));
+  if (fil === 'affordable') c = c.filter(x => x.price < 30);
+  if (fil === 'premium')    c = c.filter(x => x.price >= 30);
+  renderCatalog(c);
+}
+
+function renderCatalog(courses) {
+  const el = document.getElementById('student-catalog');
+  if (!courses.length) { el.innerHTML = '<div class="empty"><span class="empty-icon">🔍</span>No courses match your search.</div>'; return; }
+  el.innerHTML = courses.map(c => `
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">${c.courseName}</div>
+      <div class="card-meta">⏱ ${c.duration} &nbsp;·&nbsp; 💵 ${c.price > 0 ? '$'+c.price.toFixed(2) : 'Free'}</div>
+      <button class="btn btn-primary" onclick="enrollCourse(${c.courseId}, this)">
+        ${c.price > 0 ? '🛒 Enroll & Pay' : '✔ Enroll Free'}
+      </button>
+    </div>`).join('');
+}
+
+async function enrollCourse(courseId, btn) {
+  btn.disabled = true; btn.textContent = 'Processing…';
+  const en = await api(`/api/enrollments/initiate?studentId=${DEMO_STUDENT}&courseId=${courseId}`, { method:'POST' });
+  if (en.enrollmentId) {
+    if (en.course?.price > 0) {
+      // Simulate payment
+      await new Promise(r => setTimeout(r, 600));
+      await api(`/api/enrollments/${en.enrollmentId}/pay`, { method:'POST' });
+    }
+    toast('Enrolled successfully! Course added to your Learning Path.');
+    renderDashboard();
+    renderGrades();
+  }
+  btn.disabled = false; btn.textContent = '✔ Enrolled';
+}
+
+async function renderDashboard() {
+  const enrollments = await api(`/api/students/${DEMO_STUDENT}/enrollments`);
+  const el = document.getElementById('student-dashboard');
+  if (!enrollments.length) {
+    el.innerHTML = '<div class="empty"><span class="empty-icon">🎒</span>No enrollments yet. Browse the catalog!</div>';
+    return;
+  }
+
+  let html = '';
+  for (const en of enrollments) {
+    const mats = await api(`/api/instructors/courses/${en.course?.courseId}/materials`);
+    const matHtml = mats.length
+      ? `<ul class="mat-list">${mats.map(m =>
+          `<li><span class="mat-icon">${MAT_ICON[m.fileType]||'📎'}</span> <span>${m.title}</span> <span style="margin-left:auto;font-size:.75rem;color:var(--muted)">${m.fileType}</span></li>`
+        ).join('')}</ul>`
+      : `<div style="font-size:.82rem;color:var(--muted);margin-top:8px;">No materials uploaded yet.</div>`;
+
+    let actionBtn = '';
+    if (en.state === 'COURSE_UNLOCKED')
+      actionBtn = `<button class="btn btn-primary btn-sm" onclick="startCourse(${en.enrollmentId})">▶ Start Learning</button>`;
+    else if (en.state === 'LEARNING_IN_PROGRESS')
+      actionBtn = `<button class="btn btn-outline btn-sm" onclick="completeCourse(${en.enrollmentId})">✔ Mark Complete</button>`;
+    else if (en.state === 'COURSE_COMPLETED')
+      actionBtn = `<button class="btn btn-ghost btn-sm" disabled>🏆 Completed</button>`;
+
+    html += `
+      <div class="enroll-card">
+        <div class="enroll-card-body">
+          ${stateBadge(en.state)}
+          <div class="card-title" style="margin-top:8px">${en.course?.courseName}</div>
+          <div class="card-meta">⏱ ${en.course?.duration}</div>
+          ${stateProgress(en.state)}
+          <div style="margin-top:12px;font-size:.8rem;font-weight:600;color:var(--muted)">MATERIALS</div>
+          ${matHtml}
+        </div>
+        <div class="enroll-card-actions">
+          ${actionBtn}
+        </div>
+      </div>`;
+  }
+  el.innerHTML = html;
+}
+
+async function startCourse(id) {
+  await api(`/api/students/enrollments/${id}/start`, { method:'POST' });
+  toast('Learning started! Good luck 🎉');
+  renderDashboard();
+}
+
+async function completeCourse(id) {
+  await api(`/api/students/enrollments/${id}/complete`, { method:'POST' });
+  toast('Course completed! 🏆 Great work!');
+  renderDashboard();
+  renderGrades();
+}
+
+async function renderGrades() {
+  const enrollments = await api(`/api/students/${DEMO_STUDENT}/enrollments`);
+  const el = document.getElementById('student-grades');
+  if (!enrollments.length) { el.innerHTML = '<div class="empty"><span class="empty-icon">📊</span>No grades yet.</div>'; return; }
+  const rows = enrollments.map(en => {
+    const g = mockGrades[en.enrollmentId];
+    return `<tr>
+      <td>${en.course?.courseName}</td>
+      <td>${stateBadge(en.state)}</td>
+      <td>${g ? `<span class="grade-chip">${g}</span>` : '<span style="color:var(--muted);font-size:.82rem">—</span>'}</td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<div class="tbl-wrap"><table>
+    <thead><tr><th>Course</th><th>Status</th><th>Grade</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+/* ════════════════════════════════════════════════════════
+   INSTRUCTOR
+   ════════════════════════════════════════════════════════ */
+async function loadInstructor() {
+  const courses = await api('/api/courses');
+  const el = document.getElementById('instructor-courses');
+  if (!courses.length) { el.innerHTML = '<div class="empty"><span class="empty-icon">📚</span>No courses yet. Create one above.</div>'; return; }
+
+  let html = '';
+  for (const c of courses) {
+    const mats = await api(`/api/instructors/courses/${c.courseId}/materials`);
+    const matRows = mats.map(m => `
+      <li><span class="mat-icon">${MAT_ICON[m.fileType]||'📎'}</span>
+      <span>${m.title}</span>
+      <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:.75rem;color:var(--muted)">${m.fileType}</span></li>`).join('');
+
+    html += `
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-title">${c.courseName}</div>
+        <div class="card-meta">⏱ ${c.duration} &nbsp;·&nbsp; 💵 ${c.price > 0 ? '$'+c.price.toFixed(2) : 'Free'}</div>
+
+        <div style="font-size:.8rem;font-weight:600;color:var(--muted);margin-top:10px;margin-bottom:4px">MATERIALS (${mats.length})</div>
+        <ul class="mat-list">${matRows || '<li style="color:var(--muted)">None yet</li>'}</ul>
+
+        <div class="panel" style="margin-top:14px">
+          <div class="panel-header" onclick="togglePanel('mat-panel-${c.courseId}')">
+            ➕ Upload New Material
+            <span id="mat-panel-${c.courseId}-arrow">▾</span>
+          </div>
+          <div class="panel-body" id="mat-panel-${c.courseId}" style="display:none">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="mat-title-${c.courseId}" placeholder="e.g. Week 1 Lecture" />
+              </div>
+              <div class="form-group">
+                <label>Type</label>
+                <select id="mat-type-${c.courseId}">
+                  <option value="VIDEO">🎬 Video Lecture</option>
+                  <option value="PDF">📄 PDF Document</option>
+                  <option value="QUIZ">✏️ Quiz Module</option>
+                  <option value="ARTICLE">📰 Article</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width:auto" onclick="uploadMaterial(${c.courseId})">Upload Content</button>
+          </div>
+        </div>
+
+        <!-- Grade students -->
+        <div class="panel" style="margin-top:10px">
+          <div class="panel-header" onclick="togglePanel('grade-panel-${c.courseId}')">
+            📊 Update Student Grades
+            <span id="grade-panel-${c.courseId}-arrow">▾</span>
+          </div>
+          <div class="panel-body" id="grade-panel-${c.courseId}" style="display:none" data-loaded="false">
+            <div id="grade-list-${c.courseId}">Loading enrollments…</div>
+            <script>
+              (function() {
+                var el = document.getElementById('grade-panel-${c.courseId}');
+                if (el.dataset.loaded === 'false') {
+                  el.dataset.loaded = 'true';
+                  renderGradePanel(${c.courseId});
+                }
+              })();
+            <\/script>
+          </div>
+        </div>
+
+      </div>`;
+  }
+  el.innerHTML = html;
+}
+
+async function renderGradePanel(courseId) {
+  const enrollments = await api('/api/admin/enrollments');
+  const relevant = enrollments.filter(e => e.course?.courseId === courseId);
+  const el = document.getElementById(`grade-list-${courseId}`);
+  if (!relevant.length) { el.innerHTML = '<div style="color:var(--muted);font-size:.85rem">No students enrolled yet.</div>'; return; }
+
+  el.innerHTML = relevant.map(en => {
+    const g = mockGrades[en.enrollmentId] || '';
+    return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span style="flex:1;font-size:.88rem">${en.student?.name}</span>
+      <input type="text" id="g-${en.enrollmentId}" value="${g}" placeholder="A / B+ / 92%" style="width:100px" />
+      <button class="btn btn-ghost btn-sm" onclick="saveGrade(${en.enrollmentId})">Save</button>
+    </div>`;
+  }).join('');
+}
+
+async function saveGrade(eid) {
+  const g = document.getElementById(`g-${eid}`).value;
+  await api(`/api/admin/enrollments/${eid}/grade`, { method:'POST', body: JSON.stringify({ grade: g }) });
+  toast('Grade saved!');
+}
+
+async function uploadMaterial(courseId) {
+  const title = document.getElementById(`mat-title-${courseId}`).value.trim();
+  const type  = document.getElementById(`mat-type-${courseId}`).value;
+  if (!title) { toast('Please enter a title.', false); return; }
+  await api(`/api/instructors/courses/${courseId}/materials`, {
+    method: 'POST',
+    body: JSON.stringify({ title, fileType: type, fileUrl: `https://olearn.app/content/${courseId}` })
+  });
+  toast(`"${title}" uploaded!`);
+  document.getElementById(`mat-title-${courseId}`).value = '';
+  loadInstructor();
+}
+
+async function createCourse() {
+  const name     = document.getElementById('nc-name').value.trim();
+  const duration = document.getElementById('nc-duration').value.trim();
+  const price    = parseFloat(document.getElementById('nc-price').value) || 0;
+  if (!name || !duration) { toast('Please fill in Name and Duration.', false); return; }
+  await api('/api/courses', { method:'POST', body: JSON.stringify({ courseName: name, duration, price }) });
+  toast(`Course "${name}" created!`);
+  document.getElementById('nc-name').value = '';
+  document.getElementById('nc-duration').value = '';
+  document.getElementById('nc-price').value = '';
+  togglePanel('new-course-panel');
+  loadInstructor();
+}
+
+/* ════════════════════════════════════════════════════════
+   ADMIN
+   ════════════════════════════════════════════════════════ */
+async function loadAdmin() {
+  const [analytics, students, instructors, courses, enrollments] = await Promise.all([
+    api('/api/admin/analytics'),
+    api('/api/admin/students'),
+    api('/api/admin/instructors'),
+    api('/api/courses'),
+    api('/api/admin/enrollments'),
+  ]);
+
+  /* Stats */
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${analytics.totalStudents}</div><div class="stat-label">Students</div></div>
+    <div class="stat-card"><div class="stat-num">${analytics.totalCourses}</div><div class="stat-label">Courses</div></div>
+    <div class="stat-card"><div class="stat-num">${analytics.totalEnrollments}</div><div class="stat-label">Enrollments</div></div>
+    <div class="stat-card"><div class="stat-num">$${(analytics.totalRevenue||0).toFixed(2)}</div><div class="stat-label">Revenue</div></div>
+    <div class="stat-card"><div class="stat-num">${analytics.completedCourses||0}</div><div class="stat-label">Completions</div></div>
+    <div class="stat-card"><div class="stat-num">${analytics.totalEnrollments > 0 ? Math.round((analytics.completedCourses/analytics.totalEnrollments)*100)+'%' : '—'}</div><div class="stat-label">Completion Rate</div></div>
+  `;
+
+  /* Students */
+  document.getElementById('admin-students').innerHTML = students.map(s =>
+    `<tr><td><code>${s.studentId}</code></td><td>${s.name}</td><td>${s.email}</td><td>${s.learningPath||'—'}</td></tr>`
+  ).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">No students yet.</td></tr>';
+
+  /* Instructors */
+  document.getElementById('admin-instructors').innerHTML = instructors.map(i =>
+    `<tr><td><code>${i.instructorId}</code></td><td>${i.name}</td><td>${i.email}</td><td>${i.specialization||'—'}</td></tr>`
+  ).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">No instructors yet.</td></tr>';
+
+  /* Courses */
+  document.getElementById('admin-courses').innerHTML = courses.map(c =>
+    `<tr>
+      <td><code>${c.courseId}</code></td>
+      <td>${c.courseName}</td>
+      <td>${c.duration}</td>
+      <td>${c.price > 0 ? '$'+c.price.toFixed(2) : 'Free'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteCourse(${c.courseId})">Delete</button></td>
+    </tr>`
+  ).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted)">No courses.</td></tr>';
+
+  /* Enrollments */
+  document.getElementById('admin-enrollments').innerHTML = enrollments.map(e =>
+    `<tr>
+      <td><code>${e.enrollmentId}</code></td>
+      <td>${e.student?.name||'—'}</td>
+      <td>${e.course?.courseName||'—'}</td>
+      <td>${stateBadge(e.state)}</td>
+    </tr>`
+  ).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted)">No enrollments yet.</td></tr>';
+}
+
+function deleteCourse(id) {
+  if (!confirm('Delete this course?')) return;
+  mockCourses = mockCourses.filter(c => c.courseId !== id);
+  toast('Course deleted.');
+  loadAdmin();
+}
+
+/* ════════════════════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════════════════════ */
+loadStudent();
+</script>
+</body>
+</html>

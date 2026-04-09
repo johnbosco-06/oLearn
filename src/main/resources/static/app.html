@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>oLearn — LMS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700;900&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Pacifico&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div class="toastwrap" id="toastwrap" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand" style="gap:12px">
+        <div class="brand-badge" aria-hidden="true"></div>
+        <div>oLearn</div>
+      </div>
+
+      <div class="chip" style="margin-top:14px">
+        <span>Signed in as</span>
+        <strong id="who">—</strong>
+      </div>
+
+      <nav class="nav" id="nav">
+        <!-- filled by JS -->
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="brand" style="gap:10px">
+          <div style="font-weight:900">LMS</div>
+          <span class="badge info" id="roleBadge">—</span>
+        </div>
+
+        <div class="search" role="search">
+          <span class="muted" aria-hidden="true">⌘K</span>
+          <input id="globalSearch" placeholder="Search courses, announcements, assignments…" />
+        </div>
+
+        <div class="top-actions">
+          <button class="iconbtn" id="notifyBtn" title="Notifications">Notifications</button>
+          <button class="iconbtn" id="logoutBtn" title="Sign out">Sign out</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="page-header">
+          <div>
+            <h1 id="pageTitle">Dashboard</h1>
+            <p id="pageSub">Overview of your learning activity.</p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn ghost" id="quickAction1">Quick action</button>
+            <button class="btn primary" id="quickAction2">Create</button>
+          </div>
+        </div>
+
+        <div id="page"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/auth.js"></script>
+  <script src="/assets/app.js"></script>
+</body>
+</html>
+
